@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Resume Tailor for Barani Dharan S — paste a Java backend JD, get fit score, keyword gaps, tailored bullets, cover note and interview prep. Runs fully in your browser.">
+  <title>Resume Tailor — Barani Dharan S</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">Java Backend · Bengaluru</p>
+      <h1>Resume Tailor</h1>
+      <p class="subtitle">Paste a JD. Get fit score, gaps, tailored bullets, cover note &amp; interview prep — instantly, in your browser.</p>
+    </div>
+    <div class="profile-chip" aria-label="Profile summary">
+      <strong>Barani Dharan S</strong>
+      <span>TCS BaNCS · ~4 yrs</span>
+      <span>14 LPA+ · Notice 60d (30–60 negotiable)</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="card" aria-labelledby="input-heading">
+      <h2 id="input-heading">1. Job description</h2>
+      <div class="grid-2">
+        <label>Company
+          <input id="company" type="text" placeholder="e.g. Acme Fintech" autocomplete="organization">
+        </label>
+        <label>Role
+          <input id="role" type="text" placeholder="e.g. Java Backend Developer" autocomplete="off">
+        </label>
+      </div>
+      <label>Job description
+        <textarea id="jd" rows="14" placeholder="Paste the full JD here — responsibilities, required skills, experience, location, notice period…"></textarea>
+      </label>
+      <p id="error" class="error" role="alert" hidden></p>
+      <div class="actions">
+        <button id="tailorBtn" class="primary" type="button">Tailor resume</button>
+        <button id="sampleBtn" type="button">Load sample JD</button>
+        <button id="clearBtn" type="button">Clear</button>
+      </div>
+      <details class="profile-box">
+        <summary>My profile (used for matching)</summary>
+        <div id="profileSummary"></div>
+      </details>
+    </section>
+
+    <section class="card" id="resultsCard" aria-labelledby="results-heading" hidden>
+      <h2 id="results-heading">2. Tailored result</h2>
+
+      <div class="score-row">
+        <div class="score-dial" id="scoreDial" aria-label="Fit score">
+          <span id="scoreValue">0</span><small>/100</small>
+        </div>
+        <div>
+          <p id="verdict" class="verdict"></p>
+          <p id="scoreMeta" class="muted"></p>
+          <div class="actions">
+            <button id="copyAllBtn" type="button">Copy all</button>
+            <button id="downloadBtn" type="button">Download .txt</button>
+          </div>
+        </div>
+      </div>
+
+      <h3>Matched skills</h3>
+      <div id="matched" class="chips"></div>
+
+      <h3>Gaps — in JD, not in profile</h3>
+      <div id="gaps" class="chips"></div>
+
+      <h3>Risk flags</h3>
+      <ul id="risks" class="risks"></ul>
+
+      <div id="sections"></div>
+    </section>
+
+    <section class="card" aria-labelledby="history-heading">
+      <div class="history-head">
+        <h2 id="history-heading">Saved versions</h2>
+        <button id="clearHistoryBtn" type="button">Clear history</button>
+      </div>
+      <p class="muted">Stored only in this browser (localStorage). Nothing is sent anywhere.</p>
+      <div id="history" class="history"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Static app · No external APIs · No tracking · Deployed via GitHub Pages</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
