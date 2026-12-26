@@ -44,6 +44,16 @@
       <details class="profile-box">
         <summary>My profile (used for matching)</summary>
         <div id="profileSummary"></div>
+        <div class="sync-box">
+          <label>Unified Memory API key (optional)
+            <input id="umApiKey" type="password" placeholder="Paste key — stored only in this browser" autocomplete="off">
+          </label>
+          <div class="actions">
+            <button id="syncBtn" type="button">Sync from Unified Memory</button>
+            <button id="clearKeyBtn" type="button">Forget key</button>
+          </div>
+          <p id="syncStatus" class="muted" role="status">Optional: sync salary, notice, location and skills from Unified Memory. Without a key, built-in profile is used.</p>
+        </div>
       </details>
     </section>
 
@@ -81,13 +91,13 @@
         <h2 id="history-heading">Saved versions</h2>
         <button id="clearHistoryBtn" type="button">Clear history</button>
       </div>
-      <p class="muted">Stored only in this browser (localStorage). Nothing is sent anywhere.</p>
+      <p class="muted">Stored only in this browser (localStorage). JD text is never sent anywhere; only the optional Unified Memory sync calls that API.</p>
       <div id="history" class="history"></div>
     </section>
   </main>
 
   <footer>
-    <p>Static app · No external APIs · No tracking · Deployed via GitHub Pages</p>
+    <p>Static app · Optional Unified Memory sync · No tracking · Deployed via GitHub Pages</p>
   </footer>
 
   <script src="app.js"></script>
