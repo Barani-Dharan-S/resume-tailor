@@ -1,6 +1,6 @@
 "use strict";
 
-/* Resume Tailor — standalone, no external APIs.
+/* Resume Tailor — standalone; optional Unified Memory sync (key in localStorage only).
    Profile: Barani Dharan S, Java backend, Bengaluru, TCS BaNCS.
    Spring Boot / microservices = production. Kafka = learning. */
 
@@ -73,6 +73,8 @@ const GAP_KEYWORDS = [
 
 const CATEGORY_WEIGHT = { production: 1, project: 0.75, learning: 0.4 };
 const HISTORY_KEY = "resume-tailor-history-v1";
+const UM_URL = "https://unified-memory.onrender.com";
+const UM_KEY_STORAGE = "resume-tailor-um-api-key";
 let lastResult = null;
 
 const $ = (id) => document.getElementById(id);
@@ -366,7 +368,62 @@ function renderProfile() {
     `<p><strong>Production:</strong> ${byCat.production.join(", ")}</p>` +
     `<p><strong>Projects / hands-on:</strong> ${byCat.project.join(", ")}</p>` +
     `<p><strong>Learning:</strong> ${byCat.learning.join(", ")}</p>` +
-    `<p class="muted">${escapeHtml(PROFILE.summaryBase)} Expected ${PROFILE.expectedLpaMin} LPA+, Bengaluru, notice ${PROFILE.noticeNote} days.</p>`;
+    `<p class="muted">${escapeHtml(PROFILE.summaryBase)} Expected ${PROFILE.expectedLpaMin} LPA+, ${PROFILE.location}, notice ${PROFILE.noticeNote} days.</p>`;
+}
+
+
+/* --- Unified Memory sync (optional, graceful fallback to built-in profile) --- */
+function applyUnifiedMemories(memories) {
+  const updates = [];
+  const byKey = {};
+  (memories || []).forEach((m) => { if (m && m.key) byKey[String(m.key).toLowerCase()] = String(m.value || ""); });
+  const salaryText = byKey.expected_salary || byKey.target_salary || byKey.salary || "";
+  const salary = salaryText.match(/(\d+(?:\.\d+)?)\s*lpa/i);
+  if (salary) { PROFILE.expectedLpaMin = parseFloat(salary[1]); updates.push(`salary ${PROFILE.expectedLpaMin} LPA+`); }
+  const noticeText = byKey.notice_period || byKey.notice || "";
+  const noticeNums = [...noticeText.matchAll(/(\d+)/g)].map((m) => parseInt(m[1], 10)).filter((n) => n >= 7 && n <= 180);
+  if (noticeNums.length) {
+    PROFILE.noticeDays = Math.max(...noticeNums);
+    PROFILE.noticeNote = noticeNums.length > 1
+      ? `${PROFILE.noticeDays} days, negotiable ${Math.min(...noticeNums)}-${PROFILE.noticeDays}`
+      : `${PROFILE.noticeDays} days`;
+    updates.push(`notice ${PROFILE.noticeNote}`);
+  }
+  const locText = byKey.location || byKey.work_mode || "";
+  const city = locText.match(/Bengaluru|Bangalore|Hyderabad|Chennai|Pune|Mumbai|Delhi/i);
+  if (city) { PROFILE.location = city[0] === "Bangalore" ? "Bengaluru" : city[0]; updates.push(`location ${PROFILE.location}`); }
+  const setCategory = (text, category) => {
+    if (!text) return;
+    const lower = text.toLowerCase();
+    SKILLS.forEach((skill) => {
+      if (skill.aliases.some((a) => lower.includes(a)) && skill.category !== category) {
+        skill.category = category; updates.push(`${skill.name} → ${category}`);
+      }
+    });
+  };
+  setCategory(byKey.production_skills || "", "production");
+  setCategory(byKey.learning_skills || "", "learning");
+  return updates;
+}
+
+async function syncFromUnifiedMemory() {
+  const status = $("syncStatus");
+  const key = $("umApiKey").value.trim();
+  if (!key) { status.textContent = "Paste your Unified Memory API key first (Render → unified-memory → Environment), or keep using the built-in profile."; return; }
+  status.textContent = "Syncing from Unified Memory… (free tier may take ~30s to wake)";
+  try {
+    const res = await fetch(UM_URL + "/list", { headers: { "X-API-Key": key } });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    const updates = applyUnifiedMemories(data.memories || []);
+    localStorage.setItem(UM_KEY_STORAGE, key);
+    renderProfile();
+    status.textContent = updates.length
+      ? "Synced ✓ Updated: " + updates.join(", ") + ". Key saved only in this browser."
+      : "Connected ✓ No profile fields changed (memories had no salary/notice/location/skills to apply).";
+  } catch (e) {
+    status.textContent = "Sync failed (" + e.message + ") — using built-in profile. Check the key, or the service may be waking up; try again in a minute.";
+  }
 }
 
 const SAMPLE_JD = `Senior Java Backend Developer — Bengaluru (Hybrid)
@@ -378,6 +435,13 @@ Notice period: 30 days preferred. Salary: 16-22 LPA.`;
 function init() {
   renderProfile();
   renderHistory();
+  try { $("umApiKey").value = localStorage.getItem(UM_KEY_STORAGE) || ""; } catch (e) {}
+  $("syncBtn").addEventListener("click", syncFromUnifiedMemory);
+  $("clearKeyBtn").addEventListener("click", () => {
+    localStorage.removeItem(UM_KEY_STORAGE);
+    $("umApiKey").value = "";
+    $("syncStatus").textContent = "Key forgotten from this browser. Built-in profile values remain until reload.";
+  });
 
   $("tailorBtn").addEventListener("click", () => {
     const jd = $("jd").value.trim();
