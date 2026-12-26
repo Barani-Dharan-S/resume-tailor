@@ -54,3 +54,13 @@ One-time repo setup:
 Edit `PROFILE`, `SKILLS`, and `GAP_KEYWORDS` at the top of `app.js`.
 Each skill has a `category` (`production` = full weight, `project` = 0.75, `learning` = 0.4),
 `aliases` for JD matching, and a `prep` line used in interview topics.
+
+## Optional: Sync from Unified Memory
+
+Open **My profile** → paste your Unified Memory API key → **Sync from Unified Memory**.
+It fetches `GET https://unified-memory.onrender.com/list` with header `X-API-Key`
+and updates salary, notice, location and production/learning skill categories if present.
+The key is stored only in this browser's `localStorage` (never in this repo);
+use **Forget key** to remove it. Without a key, or if sync fails, the built-in
+profile is used. Get the key from Render → `unified-memory` service → Environment
+(`UNIFIED_MEMORY_API_KEY`).
